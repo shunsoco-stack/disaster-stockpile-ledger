@@ -1,0 +1,121 @@
+import type { Category, Location, Product } from "./types.ts";
+
+export const locations: Location[] = [
+  {
+    id: "warehouse",
+    name: "倉庫Aの備蓄棚",
+    note: "保存水は下段。食料は期限が近い箱を手前に置く。",
+  },
+  { id: "office", name: "事務所の防災庫", note: "入口脇の白い扉。電池とランタンは同じ引き出し。" },
+  { id: "vehicle", name: "車載セット", note: "後部荷室の固定ケース。春と秋に車載分を確認する。" },
+  { id: "backroom", name: "店舗裏の防災ラック", note: "スタッフ通用口の横。救急セットは上段。" },
+];
+
+export const categories: Category[] = [
+  { id: "water", name: "水" },
+  { id: "food", name: "食料" },
+  { id: "lighting", name: "ライト／電池" },
+  { id: "first-aid", name: "救急" },
+  { id: "sanitation", name: "衛生" },
+  { id: "warmth", name: "防寒" },
+  { id: "other", name: "その他" },
+];
+
+export const products: Product[] = [
+  {
+    id: "drinking-water",
+    name: "保存水 2L",
+    categoryId: "water",
+    unit: "本",
+    target: 72,
+    locationTargets: { warehouse: 42, office: 18, vehicle: 12 },
+  },
+  {
+    id: "rice",
+    name: "アルファ化米",
+    categoryId: "food",
+    unit: "食",
+    target: 36,
+    locationTargets: { warehouse: 24, office: 12 },
+  },
+  {
+    id: "vegetable-soup",
+    name: "野菜スープ缶",
+    categoryId: "food",
+    unit: "缶",
+    target: 24,
+    locationTargets: { warehouse: 16, backroom: 8 },
+  },
+  {
+    id: "biscuits",
+    name: "保存ビスケット",
+    categoryId: "food",
+    unit: "缶",
+    target: 12,
+    locationTargets: { backroom: 12 },
+  },
+  {
+    id: "aa-batteries",
+    name: "単3形乾電池",
+    categoryId: "lighting",
+    unit: "本",
+    target: 24,
+    locationTargets: { office: 16, vehicle: 8 },
+  },
+  {
+    id: "lantern",
+    name: "LEDランタン",
+    categoryId: "lighting",
+    unit: "台",
+    target: 1,
+    locationTargets: { office: 1 },
+  },
+  {
+    id: "aid-kit",
+    name: "救急セット",
+    categoryId: "first-aid",
+    unit: "セット",
+    target: 2,
+    locationTargets: { backroom: 2 },
+  },
+  {
+    id: "sterile-gauze",
+    name: "滅菌ガーゼ",
+    categoryId: "first-aid",
+    unit: "包",
+    target: 8,
+    locationTargets: { warehouse: 8 },
+  },
+  {
+    id: "portable-toilet",
+    name: "簡易トイレ",
+    categoryId: "sanitation",
+    unit: "回分",
+    target: 40,
+    locationTargets: { office: 40 },
+  },
+  {
+    id: "wet-wipes",
+    name: "ウェットティッシュ",
+    categoryId: "sanitation",
+    unit: "袋",
+    target: 5,
+    locationTargets: { backroom: 5 },
+  },
+  {
+    id: "thermal-blanket",
+    name: "アルミ保温シート",
+    categoryId: "warmth",
+    unit: "枚",
+    target: 12,
+    locationTargets: { office: 8, vehicle: 4 },
+  },
+  {
+    id: "whistle",
+    name: "防災用ホイッスル",
+    categoryId: "other",
+    unit: "個",
+    target: 3,
+    locationTargets: { backroom: 3 },
+  },
+];

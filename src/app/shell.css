@@ -1,0 +1,252 @@
+.app-shell {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-self: start;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding: 1.45rem 0.9rem 1rem;
+  background: #20352e;
+  color: #f8faf7;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0 0.35rem 2rem;
+  font-weight: 800;
+}
+
+.brand small {
+  display: block;
+  color: #b9cdc0;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+}
+
+.brand-mark {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  place-items: center;
+  border-radius: 0.7rem;
+  background: #3a5748;
+  color: #e2edce;
+}
+
+.brand-mark svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.side-nav {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.side-nav p {
+  margin: 0 0.65rem 0.25rem;
+  color: #b9cdc0;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.side-nav p:not(:first-child) {
+  margin-top: 1.25rem;
+}
+
+.side-nav a {
+  display: flex;
+  align-items: center;
+  min-height: 2.7rem;
+  gap: 0.65rem;
+  padding: 0.45rem 0.7rem;
+  border-radius: 0.6rem;
+  color: #dbe6dd;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.side-nav a:hover,
+.side-nav a[aria-current="page"] {
+  background: #3b584b;
+  color: #fff;
+}
+
+.side-nav svg,
+.topbar svg,
+.tabbar svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.sidebar-foot {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding: 0.85rem 0.45rem 0;
+  border-top: 1px solid #466054;
+  color: #dbe6dd;
+  font-size: 0.8rem;
+}
+
+.sidebar-dot,
+.demo-link span {
+  width: 0.43rem;
+  height: 0.43rem;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.sidebar-dot {
+  color: #b7cd9a;
+}
+.workspace {
+  min-width: 0;
+}
+.topbar {
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.topbar-inner,
+.workspace-main {
+  max-width: 88rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 3vw, 2.5rem);
+}
+
+.topbar-inner {
+  display: flex;
+  min-height: 3.75rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.topbar-brand,
+.tabbar {
+  display: none;
+}
+
+.topbar-site,
+.demo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.topbar-site svg {
+  color: var(--primary);
+}
+
+.demo-link {
+  padding: 0.25rem 0.65rem;
+  border-radius: 1rem;
+  background: var(--green-soft);
+  color: var(--primary);
+  line-height: 1.35;
+}
+
+.demo-link:hover {
+  text-decoration: underline;
+}
+
+.workspace-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  align-content: start;
+  padding-block: clamp(1.15rem, 3vw, 2rem) 2.5rem;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 20;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--foreground);
+  transform: translateY(-150%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+@media (max-width: 55rem) {
+  .app-shell {
+    display: block;
+  }
+  .sidebar,
+  .topbar-site {
+    display: none;
+  }
+  .topbar-inner {
+    min-height: 3.5rem;
+    padding-top: env(safe-area-inset-top);
+  }
+
+  .topbar-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--primary);
+    font-size: 0.85rem;
+    font-weight: 800;
+  }
+
+  .demo-link {
+    padding-inline: 0.45rem;
+    font-size: 0.68rem;
+  }
+  .workspace-main {
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+
+  .tabbar {
+    position: fixed;
+    z-index: 10;
+    inset: auto 0 0;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    padding: 0.2rem 0.15rem calc(0.25rem + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .tabbar a {
+    display: flex;
+    min-height: 3rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.15rem;
+    border-radius: 0.45rem;
+    color: var(--muted);
+    font-size: 0.65rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  .tabbar a:hover,
+  .tabbar a[aria-current="page"] {
+    background: var(--green-soft);
+    color: var(--primary);
+  }
+}
