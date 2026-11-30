@@ -5,6 +5,7 @@
 }
 
 .sidebar {
+  --focus: #c3e3ae;
   position: sticky;
   top: 0;
   display: flex;
@@ -66,7 +67,7 @@
 .side-nav a {
   display: flex;
   align-items: center;
-  min-height: 2.7rem;
+  min-height: 44px;
   gap: 0.65rem;
   padding: 0.45rem 0.7rem;
   border-radius: 0.6rem;
@@ -153,6 +154,7 @@
 }
 
 .demo-link {
+  min-height: 44px;
   padding: 0.25rem 0.65rem;
   border-radius: 1rem;
   background: var(--green-soft);
@@ -177,6 +179,7 @@
   z-index: 20;
   top: 0.5rem;
   left: 0.5rem;
+  min-height: 44px;
   padding: 0.5rem 0.75rem;
   border-radius: 0.5rem;
   background: var(--surface);
@@ -189,6 +192,10 @@
 }
 
 @media (max-width: 55rem) {
+  html {
+    scroll-padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
+
   .app-shell {
     display: block;
   }
@@ -203,6 +210,8 @@
 
   .topbar-brand {
     display: inline-flex;
+    min-width: 0;
+    min-height: 44px;
     align-items: center;
     gap: 0.35rem;
     color: var(--primary);
@@ -242,6 +251,10 @@
     font-weight: 700;
     line-height: 1.2;
     text-align: center;
+  }
+
+  .tabbar a:focus-visible {
+    outline-offset: -3px;
   }
 
   .tabbar a:hover,

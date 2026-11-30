@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState, type FormEvent } from "react";
+import { Suspense, useRef, useState, type FormEvent } from "react";
 import { createId } from "@/lib/id";
 import { saveCategory, saveLot, saveProduct } from "@/lib/items";
 import { detailPath, staticExport } from "@/lib/paths";
@@ -59,16 +59,21 @@ function NewLotForm({
 }: NewLotFormProps & { defaultProduct: string; defaultLocation: string }) {
   const router = useRouter();
   const { update } = useLedger();
-  const [newProduct, setNewProduct] = useState(data.products.length === 0);
+  const [createProduct, setCreateProduct] = useState(false);
+  const newProduct = data.products.length === 0 || createProduct;
   const [error, setError] = useState("");
+  const submitting = useRef(false);
+  const [saving, setSaving] = useState(false);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting.current) return;
+    submitting.current = true;
+    setSaving(true);
     setError("");
-    const fields = new FormData(event.currentTarget);
-    const id = createId("lot");
-
     try {
+      const fields = new FormData(event.currentTarget);
+      const id = createId("lot");
       update((current, currentDate) => {
         const result = newProduct
           ? registerProduct(current, fields)
@@ -92,6 +97,8 @@ function NewLotForm({
       if (staticExport) window.location.assign(href);
       else router.push(href);
     } catch (caught) {
+      submitting.current = false;
+      setSaving(false);
       setError(errorMessage(caught));
     }
   }
@@ -108,7 +115,7 @@ function NewLotForm({
                 type="radio"
                 name="mode"
                 checked={!newProduct}
-                onChange={() => setNewProduct(false)}
+                onChange={() => setCreateProduct(false)}
               />
               既存の備蓄品
             </label>
@@ -117,7 +124,7 @@ function NewLotForm({
                 type="radio"
                 name="mode"
                 checked={newProduct}
-                onChange={() => setNewProduct(true)}
+                onChange={() => setCreateProduct(true)}
               />
               新しい備蓄品
             </label>
@@ -191,9 +198,11 @@ function NewLotForm({
           <textarea name="note" rows={3} />
         </label>
         <div className="form-actions">
-          <button className="button button-primary">ロットを登録する</button>
+          <button type="submit" className="button button-primary" disabled={saving}>
+            ロットを登録する
+          </button>
         </div>
-        <Feedback error={error} />
+        <Feedback error={error} message={saving ? "ロットの詳細画面を開いています。" : ""} />
       </section>
     </form>
   );

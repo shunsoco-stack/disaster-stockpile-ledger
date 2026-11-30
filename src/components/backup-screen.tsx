@@ -1,9 +1,10 @@
 "use client";
 
-import { useId, useState, type ChangeEvent } from "react";
+import { useId, useRef, useState, type ChangeEvent } from "react";
 import { parseBackup } from "@/lib/backup";
 import { createSeed } from "@/lib/seed";
 import type { LedgerData } from "@/lib/types";
+import { ConfirmAction } from "./confirm-action";
 import { ExportPanel } from "./export-panel";
 import { Icon } from "./icon";
 import { useLedger } from "./ledger-provider";
@@ -35,8 +36,11 @@ export function BackupScreen() {
 type PendingBackup = { contents: string; filename: string; data: LedgerData };
 
 function ImportPanel({ today }: { today: string }) {
-  const { update } = useLedger();
+  const { replace } = useLedger();
   const inputId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const busy = useRef(false);
+  const restored = useRef(false);
   const [pending, setPending] = useState<PendingBackup | null>(null);
   const [reading, setReading] = useState(false);
   const [error, setError] = useState("");
@@ -46,40 +50,44 @@ function ImportPanel({ today }: { today: string }) {
     const input = event.currentTarget;
     const file = input.files?.[0];
     input.value = "";
-    if (!file) return;
+    if (!file || busy.current) return;
 
+    busy.current = true;
+    restored.current = false;
     setPending(null);
     setError("");
     setMessage("");
     setReading(true);
 
-    let contents: string;
     try {
-      contents = await file.text();
-    } catch {
-      setError("ファイルを読み込めませんでした。もう一度選んでください。");
-      setReading(false);
-      return;
-    }
+      let contents: string;
+      try {
+        contents = await file.text();
+      } catch {
+        throw new Error("ファイルを開けませんでした。保存したJSONファイルを選び直してください。");
+      }
 
-    try {
       const data = parseBackup(contents, today);
       setPending({ contents, filename: file.name, data });
     } catch (caught) {
       setError(errorMessage(caught));
     } finally {
+      busy.current = false;
       setReading(false);
     }
   }
 
   function restore() {
-    if (!pending) return;
+    if (!pending || restored.current) return;
+    restored.current = true;
     setError("");
     try {
-      update((_, currentDate) => parseBackup(pending.contents, currentDate));
+      replace((currentDate) => parseBackup(pending.contents, currentDate));
       setMessage("バックアップから台帳を復元しました。");
       setPending(null);
+      inputRef.current?.focus({ preventScroll: true });
     } catch (caught) {
+      restored.current = false;
       setError(errorMessage(caught));
     }
   }
@@ -95,6 +103,7 @@ function ImportPanel({ today }: { today: string }) {
       <div className="form-actions">
         <input
           id={inputId}
+          ref={inputRef}
           className="report-file-input"
           type="file"
           accept=".json,application/json"
@@ -131,6 +140,7 @@ function ImportPanel({ today }: { today: string }) {
               onClick={() => {
                 setPending(null);
                 setError("");
+                inputRef.current?.focus({ preventScroll: true });
               }}
             >
               キャンセル
@@ -144,20 +154,13 @@ function ImportPanel({ today }: { today: string }) {
 }
 
 function ResetPanel({ ready }: { ready: boolean }) {
-  const { update } = useLedger();
-  const [confirm, setConfirm] = useState(false);
-  const [error, setError] = useState("");
+  const { replace } = useLedger();
   const [message, setMessage] = useState("");
 
   function reset() {
-    setError("");
-    try {
-      update((_, today) => createSeed(today));
-      setConfirm(false);
-      setMessage("既定のデモデータに戻しました。");
-    } catch (caught) {
-      setError(errorMessage(caught));
-    }
+    setMessage("");
+    replace(createSeed);
+    setMessage("既定のデモデータに戻しました。");
   }
 
   return (
@@ -168,41 +171,19 @@ function ResetPanel({ ready }: { ready: boolean }) {
           <p>このブラウザの台帳を、今日を基準に作り直したデモデータで置き換えます。</p>
         </div>
       </header>
-      {confirm ? (
-        <div className="report-confirm">
-          <p>今の台帳を消去し、デモデータに戻しますか？</p>
-          <div className="form-actions">
-            <button type="button" className="button button-danger" onClick={reset}>
-              デモデータに戻す
-            </button>
-            <button
-              type="button"
-              className="button button-quiet"
-              onClick={() => {
-                setConfirm(false);
-                setError("");
-              }}
-            >
-              キャンセル
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="form-actions">
-          <button
-            type="button"
-            className="button button-danger"
-            disabled={!ready}
-            onClick={() => {
-              setConfirm(true);
-              setMessage("");
-            }}
-          >
-            既定データに戻す
-          </button>
-        </div>
-      )}
-      <Feedback error={error} message={message} />
+      <div className="form-actions">
+        <ConfirmAction
+          label="既定データに戻す"
+          title="台帳を初期化しますか？"
+          disabled={!ready}
+          confirmLabel="デモデータに戻す"
+          onConfirm={reset}
+        >
+          <p>保存したロット、保管場所、入れ替え履歴がデモデータに置き換わります。</p>
+          <p>今の台帳を残す場合は、先にJSONバックアップを書き出してください。</p>
+        </ConfirmAction>
+      </div>
+      <Feedback message={message} />
     </section>
   );
 }

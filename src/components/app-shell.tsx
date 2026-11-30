@@ -90,6 +90,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="notice" role="status">
               <span>{notice}</span>
               <button
+                type="button"
                 className="button button-quiet icon-button"
                 onClick={dismissNotice}
                 aria-label="通知を閉じる"
