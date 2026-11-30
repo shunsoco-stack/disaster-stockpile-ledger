@@ -1,0 +1,59 @@
+.lot-summary-values {
+  gap: 0.8rem;
+}
+
+.lot-summary-values dd {
+  font-size: 1rem;
+}
+
+.lot-history li {
+  display: grid;
+  grid-template-columns: minmax(0, 7rem) minmax(0, 6rem) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.lot-history li > span {
+  white-space: pre-wrap;
+}
+
+.lot-target-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  width: fit-content;
+}
+
+.lot-target-toggle input {
+  width: 1rem;
+  height: 1rem;
+  margin-block-start: 0.25rem;
+  accent-color: var(--primary);
+}
+
+.lot-target-fields {
+  display: grid;
+  min-width: 0;
+  gap: 0.6rem;
+  padding: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+}
+
+.lot-target-fields legend {
+  padding-inline: 0.3rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+@media (max-width: 550px) {
+  .lot-summary-values,
+  .lot-history li {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lot-history li > span {
+    grid-column: 1 / -1;
+  }
+}
