@@ -26,7 +26,7 @@ export function LotDetailScreen({ id }: { id?: string }) {
         <BackLink href="/items">備蓄一覧に戻る</BackLink>
         <PageHeading
           title="ロットが見つかりません"
-          description="現在の台帳からロットを選び直してください。"
+          description="この台帳に該当するロットがありません。備蓄一覧から選び直してください。"
         />
       </div>
     );

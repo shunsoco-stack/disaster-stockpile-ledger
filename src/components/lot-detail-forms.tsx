@@ -13,14 +13,18 @@ export function LotQuantityForm({ lot, today }: { lot: Lot; today: string }) {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
+  const clockBeforeRegistration = today < lot.addedOn;
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError("");
-    setMessage("");
-
     const form = event.currentTarget;
     const values = new FormData(form);
-    const delta = Number(valueOf(values, "delta"));
+    const enteredDelta = valueOf(values, "delta");
+    if (!enteredDelta || clockBeforeRegistration) return;
+
+    setError("");
+    setMessage("");
+    const delta = Number(enteredDelta);
     const date = valueOf(values, "date");
     const note = valueOf(values, "note");
 
@@ -60,11 +64,16 @@ export function LotQuantityForm({ lot, today }: { lot: Lot; today: string }) {
         <textarea name="note" rows={2} />
       </label>
       <div className="form-actions">
-        <button type="submit" className="button button-primary">
+        <button type="submit" className="button button-primary" disabled={clockBeforeRegistration}>
           <Icon name="check" />
           数量の変更を記録
         </button>
       </div>
+      {clockBeforeRegistration && (
+        <p className="muted">
+          端末の日付がロットを入れた日より前のため、数量を変更できません。端末の日付設定を確認してください。
+        </p>
+      )}
       <Feedback error={error} message={message} />
     </form>
   );

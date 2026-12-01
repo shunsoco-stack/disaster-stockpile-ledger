@@ -1,17 +1,17 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 import { sortByExpiry } from "@/lib/expiry";
 import { removeLocation } from "@/lib/locations";
 import { readDetailId } from "@/lib/paths";
 import { summarizeLocations } from "@/lib/stats";
+import { ConfirmAction } from "./confirm-action";
 import { categoryIcon, Icon } from "./icon";
 import { useLedger } from "./ledger-provider";
 import { LocationForm } from "./location-form";
 import { LotTable } from "./lot-table";
 import { StockValues } from "./stock-breakdown";
-import { BackLink, Empty, Feedback, Loading, PageHeading, errorMessage } from "./ui";
+import { BackLink, Empty, Loading, PageHeading } from "./ui";
 import "./report-screens.css";
 
 export function LocationDetailScreen({ id }: { id?: string }) {
@@ -30,7 +30,7 @@ export function LocationDetailScreen({ id }: { id?: string }) {
         <BackLink href="/locations">保管場所に戻る</BackLink>
         <PageHeading
           title="保管場所が見つかりません"
-          description="現在の台帳から保管場所を選び直してください。"
+          description="この台帳に該当する保管場所がありません。一覧から選び直してください。"
         />
       </div>
     );
@@ -98,25 +98,23 @@ export function LocationDetailScreen({ id }: { id?: string }) {
         <LocationForm key={location.id} location={location} />
       </section>
 
-      <RetireLocation key={location.id} id={location.id} hasLots={lots.length > 0} />
+      <RetireLocation
+        key={location.id}
+        id={location.id}
+        name={location.name}
+        hasLots={lots.length > 0}
+      />
     </div>
   );
 }
 
-function RetireLocation({ id, hasLots }: { id: string; hasLots: boolean }) {
+function RetireLocation({ id, name, hasLots }: { id: string; name: string; hasLots: boolean }) {
   const router = useRouter();
   const { update } = useLedger();
-  const [confirm, setConfirm] = useState(false);
-  const [error, setError] = useState("");
 
   function retire() {
-    setError("");
-    try {
-      update((data) => removeLocation(data, id));
-      router.replace("/locations");
-    } catch (caught) {
-      setError(errorMessage(caught));
-    }
+    update((data) => removeLocation(data, id));
+    router.replace("/locations");
   }
 
   return (
@@ -131,31 +129,18 @@ function RetireLocation({ id, hasLots }: { id: string; hasLots: boolean }) {
           </p>
         </div>
       </header>
-      {!hasLots &&
-        (confirm ? (
-          <div className="report-confirm">
-            <p>この保管場所を廃止しますか？</p>
-            <div className="form-actions">
-              <button type="button" className="button button-danger" onClick={retire}>
-                廃止する
-              </button>
-              <button
-                type="button"
-                className="button button-quiet"
-                onClick={() => setConfirm(false)}
-              >
-                キャンセル
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className="form-actions">
-            <button type="button" className="button button-danger" onClick={() => setConfirm(true)}>
-              保管場所を廃止
-            </button>
-          </div>
-        ))}
-      <Feedback error={error} />
+      {!hasLots && (
+        <div className="form-actions">
+          <ConfirmAction
+            label="保管場所を廃止"
+            title="保管場所を廃止しますか？"
+            confirmLabel="廃止する"
+            onConfirm={retire}
+          >
+            <p>「{name}」を削除します。この場所に割り当てた目標数も解除されます。</p>
+          </ConfirmAction>
+        </div>
+      )}
     </section>
   );
 }

@@ -79,6 +79,10 @@
   white-space: pre-wrap;
 }
 
+.report-labeled-icon > :last-child {
+  min-width: 0;
+}
+
 .report-card-foot {
   flex-wrap: wrap;
   padding-top: 0.75rem;
@@ -172,6 +176,7 @@
 
 .report-product-detail > summary,
 .report-memo > summary {
+  min-height: 44px;
   padding-block: 0.75rem;
   cursor: pointer;
   font-weight: 700;
@@ -230,8 +235,8 @@
   white-space: nowrap;
 }
 
-.report-file-input:focus + label {
-  outline: 2px solid var(--primary);
+.report-file-input:focus-visible + label {
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 

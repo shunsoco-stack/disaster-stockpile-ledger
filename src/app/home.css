@@ -163,7 +163,7 @@
 
 .shortage-list li {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) fit-content(42%);
   align-items: center;
   gap: 0.4rem;
   padding-bottom: 0.6rem;

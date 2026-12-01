@@ -33,6 +33,12 @@ function hasUniqueKeys<T>(entries: T[], key: (entry: T) => string): boolean {
   return new Set(entries.map(key)).size === entries.length;
 }
 
+function hasFutureEntries(data: LedgerData, today: string): boolean {
+  return (
+    data.lots.some((lot) => lot.addedOn > today) || data.history.some((entry) => entry.date > today)
+  );
+}
+
 export function isLedgerData(value: unknown, today?: string): value is LedgerData {
   if (!isRecord(value) || value.version !== 1) {
     return false;
@@ -53,6 +59,7 @@ export function isLedgerData(value: unknown, today?: string): value is LedgerDat
   const categoryIds = new Set(categories.map((category) => category.id));
   const productIds = new Set(products.map((product) => product.id));
   const lotById = new Map(lots.map((lot) => [lot.id, lot]));
+  const ledger: LedgerData = { version: 1, locations, categories, products, lots, history };
 
   return (
     hasUniqueKeys(locations, (location) => normalizedName(location.name)) &&
@@ -62,17 +69,13 @@ export function isLedgerData(value: unknown, today?: string): value is LedgerDat
       const assignedIds = Object.keys(product.locationTargets ?? {});
       return categoryIds.has(product.categoryId) && assignedIds.every((id) => locationIds.has(id));
     }) &&
-    lots.every(
-      (lot) =>
-        productIds.has(lot.productId) &&
-        locationIds.has(lot.locationId) &&
-        (today === undefined || lot.addedOn <= today),
-    ) &&
+    lots.every((lot) => productIds.has(lot.productId) && locationIds.has(lot.locationId)) &&
     history.every((entry) => {
       const lot = lotById.get(entry.lotId);
-      return lot && entry.date >= lot.addedOn && (today === undefined || entry.date <= today);
+      return lot && entry.date >= lot.addedOn;
     }) &&
-    hasSafeStockTotals({ version: 1, locations, categories, products, lots, history })
+    hasSafeStockTotals(ledger) &&
+    (today === undefined || !hasFutureEntries(ledger, today))
   );
 }
 
@@ -81,6 +84,10 @@ export function serializeBackup(data: LedgerData): string {
 }
 
 export function parseBackup(text: string, today?: string): LedgerData {
+  if (text.trim() === "") {
+    throw new Error("バックアップファイルが空です。このアプリから書き出したJSONを選んでください。");
+  }
+
   let value: unknown;
   try {
     value = JSON.parse(text.replace(/^\uFEFF/, ""));
@@ -88,8 +95,11 @@ export function parseBackup(text: string, today?: string): LedgerData {
     throw new Error("JSONを読み込めませんでした。書き出したバックアップを選んでください。");
   }
 
-  if (!isLedgerData(value, today)) {
+  if (!isLedgerData(value)) {
     throw new Error("バックアップの形式または備蓄データの内容が正しくありません。");
+  }
+  if (today !== undefined && hasFutureEntries(value, today)) {
+    throw new Error("登録日または数量履歴に未来の日付があります。端末の日付を確認してください。");
   }
   return value;
 }
